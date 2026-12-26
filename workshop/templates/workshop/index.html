@@ -1,0 +1,102 @@
+{% load static %}<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ye Olde Elf Thank-You Workshoppe</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+  <link rel="stylesheet" href="{% static 'workshop/jumper.css' %}">
+</head>
+<body>
+  <div class="lights" aria-hidden="true">{% for bulb in "abcdefghijkl" %}<i></i>{% endfor %}</div>
+
+  <header>
+    <h1>Ye Olde Elf <span>Thank-You</span> Workshoppe</h1>
+    <p class="ticker"><span>🎁 No gift too weird! 🧦 No sock too itchy! 🥦 Now 40% more sprouts! 🎶 Est. last Tuesday! 🎁</span></p>
+  </header>
+
+  <main>
+    {% for message in messages %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+
+    <section>
+      <h2>🎁 What did you get?</h2>
+      <form method="post" action="{% url 'add_gift' %}" class="intake">
+        {% csrf_token %}
+        {% for field in form %}
+          <label for="{{ field.id_for_label }}">{{ field.label|capfirst }}</label>
+          {{ field }}
+          {{ field.errors }}
+        {% endfor %}
+        <button>Chuck it on the sleigh</button>
+      </form>
+    </section>
+
+    <section id="waiting">
+      <h2>🛷 On the sleigh ({{ waiting|length }})</h2>
+      {% if waiting %}
+        <button id="start-elves" class="big" hidden>🔔 Wake the elves!</button>
+        <p id="progress" role="status"></p>
+      {% endif %}
+      <ul class="gifts">
+        {% for gift in waiting %}
+          <li>
+            <span><b>{{ gift.item }}</b><br>from {{ gift.giver }}, for {{ gift.recipient }}</span>
+            <form method="post" action="{% url 'draft_note' gift.pk %}" class="draft" data-item="{{ gift.item }}">
+              {% csrf_token %}<button>Write it</button>
+            </form>
+          </li>
+        {% empty %}
+          <li>The sleigh is empty. The elves are on a mince pie break.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>📜 Your verdict, please ({{ drafted|length }})</h2>
+      {% for note in drafted %}
+        <article class="note">
+          <h3>{{ note.gift.item }}</h3>
+          <p class="letter">{{ note.text|linebreaksbr }}</p>
+          <p class="credit">Written by {{ note.elf }}</p>
+          <p class="foreman">{{ foreman.face }} <b>{{ foreman.name }}:</b> “{{ note.foreman_remark }}”</p>
+          {% if note.rejected_draft %}
+            <details><summary>See the draft the foreman threw back</summary><p>{{ note.rejected_draft|linebreaksbr }}</p></details>
+          {% endif %}
+          <div class="verdict">
+            <form method="post" action="{% url 'approve_note' note.pk %}">{% csrf_token %}<button class="yes">🎄 Nice</button></form>
+            <form method="post" action="{% url 'reject_note' note.pk %}">{% csrf_token %}<button class="no">🪨 Naughty</button></form>
+          </div>
+        </article>
+      {% empty %}
+        <p>Nothing to judge yet. Wake the elves!</p>
+      {% endfor %}
+    </section>
+
+    <section>
+      <h2>📮 Ready to post ({{ approved|length }})</h2>
+      {% for note in approved %}
+        <article class="note done"><h3>To {{ note.gift.giver }}</h3><p class="letter">{{ note.text|linebreaksbr }}</p></article>
+      {% empty %}<p>No approved notes yet.</p>{% endfor %}
+    </section>
+
+    <section>
+      <h2>🪨 Lump of coal pile ({{ rejected|length }})</h2>
+      <ul class="gifts">
+        {% for note in rejected %}<li><s>{{ note.gift.item }}, by {{ note.elf }}</s></li>
+        {% empty %}<li>No coal. Suspicious.</li>{% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>🧝 Meet the elves</h2>
+      <ul class="elves">
+        {% for elf in writers %}<li><i>{{ elf.face }}</i><b>{{ elf.name }}</b>{{ elf.job }}</li>{% endfor %}
+        <li><i>{{ foreman.face }}</i><b>{{ foreman.name }}</b>{{ foreman.job }}</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>Knitted by hand on a Fly.io Sprite. Do not tumble dry.</footer>
+  <script src="{% static 'workshop/workshop.js' %}" defer></script>
+</body>
+</html>

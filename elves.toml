@@ -1,0 +1,25 @@
+# The elves. Change any name, job, face or style, then restart the workshop.
+# Writers take turns, one gift each.
+
+[[writers]]
+name = "Tinsel McJingleface"
+job = "Senior Vice President of Gratitude"
+face = "🧝"
+style = "Wildly over-excited. Everything is the best thing that has ever happened."
+
+[[writers]]
+name = "Sir Bobble Hatterson"
+job = "Knight of the Itchy Jumper"
+face = "🧝‍♂️"
+style = "Pompous and medieval. Treats the gift as a legendary treasure."
+
+[[writers]]
+name = "Brenda Sprout"
+job = "Head of Leftovers"
+face = "🧝‍♀️"
+style = "Warm, blunt and practical. Always drifts on to the subject of food."
+
+[foreman]
+name = "Grumbold Frostpants"
+job = "Quality Control (Disappointed Since 1843)"
+face = "🎅"

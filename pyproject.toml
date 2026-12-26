@@ -1,0 +1,15 @@
+[project]
+name = "hackmas-elves"
+version = "0.1.0"
+description = "A gloriously tacky elf workshop that writes Christmas thank-you notes"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1,<6.2",
+    "gunicorn>=27,<28",
+    "httpx>=0.29,<0.30",
+    "whitenoise>=6.12,<7",
+]
+
+[tool.uv]
+package = false
