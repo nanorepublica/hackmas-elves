@@ -152,22 +152,31 @@ function endShow(message) {
   find("#leave").hidden = false;
 }
 
+async function performLetters(jobs) {
+  openShow("");
+  try {
+    for (const [index, job] of jobs.entries()) {
+      const count = jobs.length > 1 ? `Letter ${index + 1} of ${jobs.length}: ` : "";
+      find("#billing").textContent = count + job.dataset.item;
+      await performLetter(job);
+    }
+    endShow(jobs.length > 1 ? "Every letter is written. Over to you!" : "The letter is written. Over to you!");
+  } catch (error) {
+    endShow(`The elves are stuck. ${error.message}`);
+  }
+}
+
+const jobs = [...document.querySelectorAll("form.draft")];
+for (const job of jobs) {
+  job.addEventListener("submit", (event) => {
+    event.preventDefault();
+    performLetters([job]);
+  });
+}
 const start = find("#start-elves");
 if (start) {
   start.hidden = false;
-  start.addEventListener("click", async () => {
-    const jobs = [...document.querySelectorAll("form.draft")];
-    openShow("");
-    try {
-      for (const [index, job] of jobs.entries()) {
-        find("#billing").textContent = `Letter ${index + 1} of ${jobs.length}: ${job.dataset.item}`;
-        await performLetter(job);
-      }
-      endShow("Every letter is written. Over to you!");
-    } catch (error) {
-      endShow(`The elves are stuck. ${error.message}`);
-    }
-  });
+  start.addEventListener("click", () => performLetters(jobs));
 }
 
 const envelope = find("#envelope");
