@@ -15,6 +15,10 @@ def post(url, timeout=25, **kwargs):
     """POST through the Sprites gateway, which adds the key. Returns parsed JSON."""
     try:
         response = httpx.post(url, timeout=timeout, **kwargs)
+    except (httpx.UnsupportedProtocol, httpx.InvalidURL) as error:
+        raise GatewayError(
+            f"The address in .env is wrong. It must start with http:// but the elves got: {url}"
+        ) from error
     except (httpx.ConnectError, httpx.ConnectTimeout) as error:
         raise GatewayError("Could not reach the gateway.") from error
     except httpx.HTTPError as error:

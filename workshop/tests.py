@@ -1,3 +1,6 @@
+import os
+import tempfile
+from pathlib import Path
 from unittest import mock
 
 import httpx
@@ -7,6 +10,7 @@ from django.urls import reverse
 
 from .elves import read_verdict
 from .models import Gift, Note
+from .settings import read_env_file
 
 GATEWAY = "http://sprite.internal/v1/gateway"
 JSON = {"accept": "application/json"}
@@ -207,6 +211,23 @@ class DeliveryTests(GatewayTestCase):
         self.client.post(reverse("deliver_note", args=[note.pk]))
         note.refresh_from_db()
         self.assertEqual(note.email_status, Note.Email.SENT)
+
+    def test_address_without_http_is_explained_and_sends_nothing(self):
+        note = self.make_note()
+        with override_settings(BOX_BASE_URL="sprite.internal/box", MAIL_BASE_URL="sprite.internal/mail"):
+            problems = self.decide(note, "approve", email="a@example.com")
+        self.assertEqual(len(problems), 2)
+        self.assertIn("must start with http://", problems[0])
+        self.assertIn("sprite.internal/box/folders", problems[0])
+        self.assertEqual(note.email_status, Note.Email.WAITING)
+
+    def test_env_file_quotes_are_ignored(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ):
+            env_file = Path(folder, ".env")
+            env_file.write_text("ELF_A=\"http://a\"\nELF_B='http://b'\nELF_C=http://c\n")
+            read_env_file(env_file)
+            values = [os.environ[f"ELF_{letter}"] for letter in "ABC"]
+        self.assertEqual(values, ["http://a", "http://b", "http://c"])
 
     def test_timed_out_email_warns_it_may_have_gone(self):
         self.gateway_says(reply(201, json={"id": "7"}), reply(201, json={}), httpx.ReadTimeout("slow"))

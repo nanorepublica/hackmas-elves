@@ -15,7 +15,7 @@ def read_env_file(path):
     for line in path.read_text().splitlines():
         key, separator, value = line.partition("=")
         if separator and not key.lstrip().startswith("#"):
-            os.environ.setdefault(key.strip(), value.strip())
+            os.environ.setdefault(key.strip(), value.strip().strip("'\""))
 
 
 def local_secret_key(path):
@@ -84,7 +84,7 @@ WHITENOISE_USE_FINDERS = True
 
 
 def gateway_url(name, default=""):
-    return os.environ.get(name, default).rstrip("/")
+    return (os.environ.get(name) or default).rstrip("/")
 
 
 MODEL_BASE_URL = gateway_url("MODEL_BASE_URL")
