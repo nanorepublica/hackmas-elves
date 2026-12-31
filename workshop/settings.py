@@ -91,7 +91,7 @@ MODEL_BASE_URL = gateway_url("MODEL_BASE_URL")
 MODEL_NAME = os.environ.get("MODEL_NAME", "")
 # Box and email stay switched off until these are set.
 BOX_BASE_URL = gateway_url("BOX_BASE_URL").removesuffix("/2.0")
-MAIL_BASE_URL = gateway_url("MAIL_BASE_URL")
+MAIL_BASE_URL = gateway_url("MAIL_BASE_URL").removesuffix("/v0")
 MAIL_INBOX = os.environ.get("MAIL_INBOX", "")
 ELVES_FILE = BASE_DIR / "elves.toml"
 SEED_FILE = BASE_DIR / "seed" / "gifts.json"

@@ -66,7 +66,7 @@ def save_to_box(note):
 
 def send_email(note):
     gateway.post(
-        f"{settings.MAIL_BASE_URL}/inboxes/{quote(settings.MAIL_INBOX, safe='@')}/messages/send",
+        f"{settings.MAIL_BASE_URL}/v0/inboxes/{quote(settings.MAIL_INBOX, safe='@')}/messages/send",
         json={
             "to": note.email,
             "subject": f"A thank-you note from {note.gift.recipient}, by elf post 🧝",

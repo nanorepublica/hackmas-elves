@@ -167,7 +167,7 @@ class DeliveryTests(GatewayTestCase):
             [
                 "http://box/2.0/folders",
                 "http://box/upload/files/content",
-                "http://mail/inboxes/elves@agentmail.to/messages/send",
+                "http://mail/v0/inboxes/elves@agentmail.to/messages/send",
             ],
         )
         self.assertEqual(post.call_args_list[0].kwargs["json"]["name"], "Nice list")

@@ -148,7 +148,7 @@ The Box connector can read and upload across the whole account, so use a new, em
    ```bash
    fly sprites connectors find agentmail -o my-org -s elves --json
    ```
-6. In the Sprite, open `~/hackmas-elves/.env`. Set `MAIL_BASE_URL` to the URL in `usage_snippet`, up to but not including `/inboxes`. Set `MAIL_INBOX` to the inbox's address.
+6. In the Sprite, open `~/hackmas-elves/.env`. Set `MAIL_BASE_URL` to `gateway_base_url`, exactly as shown. It ends with the connector's ID. Set `MAIL_INBOX` to the inbox's address.
 7. In the Sprite, run `sprite-env service restart http`.
 
 **Test:** tap **Nice** on a letter, write your own address on the envelope and post it. The email arrives.
