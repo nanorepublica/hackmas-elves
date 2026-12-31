@@ -82,7 +82,17 @@ STATIC_URL = "static/"
 # Serves CSS straight from the app, so there is no collectstatic step.
 WHITENOISE_USE_FINDERS = True
 
-MODEL_BASE_URL = os.environ.get("MODEL_BASE_URL", "")
+
+def gateway_url(name, default=""):
+    return os.environ.get(name, default).rstrip("/")
+
+
+MODEL_BASE_URL = gateway_url("MODEL_BASE_URL")
 MODEL_NAME = os.environ.get("MODEL_NAME", "")
+# Box and email stay switched off until these are set.
+BOX_BASE_URL = gateway_url("BOX_BASE_URL")
+BOX_UPLOAD_URL = gateway_url("BOX_UPLOAD_URL", f"{BOX_BASE_URL}/files/content")
+MAIL_BASE_URL = gateway_url("MAIL_BASE_URL")
+MAIL_INBOX = os.environ.get("MAIL_INBOX", "")
 ELVES_FILE = BASE_DIR / "elves.toml"
 SEED_FILE = BASE_DIR / "seed" / "gifts.json"

@@ -122,12 +122,44 @@ If the page does not load, look at the log in the Sprite:
 sprite-env service logs http
 ```
 
-## 6. Check there is no key on the Sprite
+## 6. File every verdict in Box (optional)
 
-**Test:** in the Sprite, this prints `No key here`. OpenRouter keys start with `sk-or-`.
+The Box connector can read and upload across the whole account, so use a new, empty one.
+
+1. Create a free Box account.
+2. In the Fly dashboard, open **Connectors**, click **Add connection** and pick **Box**. Approve access with the new account.
+3. Turn off **Allow all sprites**, set **Name Prefix** to `elves` and save.
+4. Find the connector's address:
+   ```bash
+   fly sprites connectors find box -o my-org -s elves --json
+   ```
+5. In the Sprite, open `~/hackmas-elves/.env`. Set `BOX_BASE_URL` to the URL in `usage_snippet`, up to but not including `/folders` or `/files`.
+6. In the Sprite, run `sprite-env service restart http`.
+
+**Test:** tap **Naughty** on a letter. A "Naughty list" folder with one file appears in Box.
+
+## 7. Post letters by real email (optional)
+
+1. In AgentMail, create an inbox for the elves.
+2. Create an API key, limited to that inbox if you can.
+3. In the Fly dashboard, open **Connectors**, click **Add connection** and pick **AgentMail**. Paste the key.
+4. Turn off **Allow all sprites**, set **Name Prefix** to `elves` and save.
+5. Find the connector's address:
+   ```bash
+   fly sprites connectors find agentmail -o my-org -s elves --json
+   ```
+6. In the Sprite, open `~/hackmas-elves/.env`. Set `MAIL_BASE_URL` to the URL in `usage_snippet`, up to but not including `/inboxes`. Set `MAIL_INBOX` to the inbox's address.
+7. In the Sprite, run `sprite-env service restart http`.
+
+**Test:** tap **Nice** on a letter, write your own address on the envelope and post it. The email arrives.
+
+## 8. Check there is no key on the Sprite
+
+**Test:** in the Sprite, this lists your settings, then prints `No OpenRouter key here`. The settings should only be addresses and a model name.
 
 ```bash
-{ env; cat ~/hackmas-elves/.env; } | grep 'sk-or-' || echo "No key here"
+cat ~/hackmas-elves/.env
+{ env; cat ~/hackmas-elves/.env; } | grep 'sk-or-' || echo "No OpenRouter key here"
 ```
 
 ## Update the workshop

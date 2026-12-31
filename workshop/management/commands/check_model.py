@@ -1,7 +1,8 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from workshop.elves import ModelError, ask_model
+from workshop.elves import ask_model
+from workshop.gateway import GatewayError
 
 
 class Command(BaseCommand):
@@ -10,6 +11,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         try:
             answer = ask_model("You are a cheerful elf.", "Say hello in five words.")
-        except ModelError as error:
+        except GatewayError as error:
             raise CommandError(str(error)) from error
         self.stdout.write(self.style.SUCCESS(f"{settings.MODEL_NAME} says: {answer}"))

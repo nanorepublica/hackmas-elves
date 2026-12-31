@@ -30,7 +30,7 @@ h2 { margin: 0 0 12px; color: var(--red); font-size: 1.5rem; line-height: 1.15; 
 h3 { margin: 0 0 8px; }
 
 label { display: block; font-weight: bold; margin-top: 8px; }
-input[type=text] { width: 100%; font: inherit; padding: 10px; border: 3px solid var(--green); border-radius: 10px; background: white; }
+input[type=text], input[type=email] { width: 100%; font: inherit; padding: 10px; border: 3px solid var(--green); border-radius: 10px; background: white; }
 .errorlist { color: var(--red); margin: 4px 0; padding: 0; list-style: none; font-weight: bold; }
 button { font: inherit; font-weight: bold; min-height: 48px; padding: 8px 16px; color: white; background: var(--green); border: 3px outset var(--gold); border-radius: 14px; cursor: pointer; }
 button:disabled { opacity: .55; }
@@ -50,6 +50,77 @@ summary { padding: 10px 0; cursor: pointer; }
 .verdict button { width: 100%; min-height: 64px; font-size: 1.2rem; }
 .no { background: #3b3b3b; }
 
+.warning { background: #fff3b0; border: 3px solid var(--red); border-radius: 10px; padding: 8px 10px; margin: 8px 0; font-size: .95rem; }
+.scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: .75rem; }
+.scores li { background: white; border: 4px solid var(--ink); border-radius: 8px; padding: 4px 2px; }
+.scores b { display: block; font-size: 1.8rem; line-height: 1.1; color: var(--red); }
+.delivery { margin-top: 10px; font-weight: bold; }
+.delivery span { display: block; }
+
+/* The Letter Show */
+dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 10px; border: 0; color: white; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #ffd23f66, transparent 60%), repeating-linear-gradient(90deg, #7d0a1e 0 24px, #a00f28 24px 48px); }
+dialog[open] { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.controls { display: flex; gap: 8px; }
+.controls button { min-height: 44px; font-size: .9rem; }
+#billing { margin: 0; text-align: center; font-weight: bold; color: var(--gold); }
+.stage { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 560px; }
+.actor { position: absolute; bottom: 0; font-size: 6rem; line-height: 1.1; transition: transform .7s, opacity .7s; }
+#writer { left: 0; }
+#boss { right: 0; }
+#script { white-space: pre-line; font-size: 1.2rem; }
+#paper { position: absolute; top: 4%; left: 6%; right: 6%; min-height: 190px; max-height: 56%; overflow: hidden; background: white; color: var(--ink); padding: 14px; border: 3px solid #d9c9a0; box-shadow: 0 8px 0 #0004; transition: transform .7s; }
+#stamp { display: none; position: absolute; inset: 30% auto auto 50%; font-size: 3.6rem; line-height: 1; padding: 8px 16px; border: 8px double; border-radius: 12px; background: #fffc; transform: translate(-50%, -20%) rotate(-14deg); animation: slam .3s ease-in; }
+#stamp.pass { display: block; color: var(--green); }
+#stamp.redo { display: block; color: var(--red); }
+@keyframes slam { from { transform: translate(-50%, -20%) rotate(20deg) scale(5); opacity: 0; } }
+#cards:empty { display: none; }
+#cards { position: absolute; left: 6%; right: 6%; bottom: 7.5rem; color: var(--ink); }
+#cards li { animation: pop .3s ease-out; }
+@keyframes pop { from { transform: translateY(80px) rotate(-20deg); } }
+#caption { min-height: 4.4em; margin: 0; max-width: 560px; text-align: center; font-size: 1.15rem; font-weight: bold; overflow-wrap: anywhere; }
+
+[data-scene=writing] #writer { animation: scribble .25s infinite alternate; }
+[data-scene=writing] #boss { transform: translateX(150%); opacity: 0; }
+[data-scene=judging] #writer { transform: scale(.6); transform-origin: bottom left; animation: tremble .12s infinite alternate; }
+[data-scene=judging] #boss { transform: scale(1.35); transform-origin: bottom right; }
+@keyframes scribble { from { transform: rotate(-7deg); } to { transform: rotate(7deg) translateY(-8px); } }
+@keyframes tremble { from { transform: scale(.6) translateX(-3px); } to { transform: scale(.6) translateX(3px); } }
+#paper.crumpled { animation: crumple 1.2s forwards ease-in; }
+@keyframes crumple { 40% { transform: scale(.25) rotate(200deg); border-radius: 50%; } 100% { transform: translate(-34%, 78%) scale(.12) rotate(900deg); border-radius: 50%; } }
+/* The envelope: the letter drops in, it flips over, then it flies away. */
+#envelope { visibility: hidden; position: absolute; top: 20%; left: 2%; right: 2%; min-height: 250px; padding: 14px; color: var(--ink); border-radius: 8px;
+  background: linear-gradient(var(--cream), var(--cream)) padding-box, repeating-linear-gradient(-45deg, var(--red) 0 14px, white 14px 28px, var(--green) 28px 42px, white 42px 56px) border-box; border: 10px solid transparent; }
+#envelope .address, #envelope .postage { visibility: hidden; }
+.address label { margin: 0; font-size: 1.3rem; }
+.address input { width: calc(100% - 84px); display: block; }
+.address button { width: 100%; margin-top: 8px; }
+.address button[value=post] { background: var(--red); font-size: 1.15rem; }
+.address button[value=back] { background: #3b3b3b; }
+.postage { position: absolute; top: 8px; right: 8px; font-size: 2.6rem; line-height: 1; padding: 8px; background: var(--gold); outline: 4px dotted var(--red); transform: rotate(6deg); }
+[data-scene=folding] #envelope, [data-scene=addressing] #envelope, [data-scene=posting] #envelope { visibility: visible; }
+[data-scene=folding] #envelope { top: 42%; height: 50%; min-height: 0; overflow: hidden; animation: arrive .5s ease-out; }
+[data-scene=folding] #envelope::before { content: ""; position: absolute; inset: 0 0 40%; background: #ecdcb4; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+@keyframes arrive { from { transform: translateY(100vh); } }
+[data-scene=folding] #paper { animation: slide-in 1s .5s both ease-in; }
+@keyframes slide-in { 40% { transform: scale(.7, .4); clip-path: inset(0); } 100% { transform: translateY(75%) scale(.7, .4); clip-path: inset(0 0 100%); } }
+[data-scene=addressing] #paper, [data-scene=posting] #paper { visibility: hidden; }
+[data-scene=posting] #address:not(:placeholder-shown) { visibility: visible; }
+[data-scene=addressing] #envelope { top: 4%; animation: flip .6s ease-out; }
+[data-scene=addressing] .address, [data-scene=addressing] .postage, [data-scene=posting] .postage { visibility: visible !important; }
+@keyframes flip { from { transform: rotateY(180deg) scale(.8); } }
+[data-scene=posting] #envelope { animation: whoosh 2.3s forwards ease-in; }
+@keyframes whoosh { 30% { transform: scale(.4); } 50% { transform: translateY(45%) scale(.25); } 100% { transform: translate(-160%, -60%) scale(.2); } }
+[data-scene=posting] #boss { animation: fly 2.3s forwards ease-in; }
+@keyframes fly { 50% { transform: translateX(-110%); } 100% { transform: translate(-450%, -300%) rotate(12deg); } }
+[data-scene=shredding] #boss { right: 50%; transform: translateX(50%); animation: tremble-bin .1s infinite alternate; }
+@keyframes tremble-bin { from { transform: translateX(48%); } to { transform: translateX(52%); } }
+[data-scene=shredding] #paper { animation: shred 2.2s forwards linear; }
+@keyframes shred { 30% { transform: none; clip-path: inset(0); } 31% { -webkit-mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 11px); mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 11px); } 100% { transform: translateY(110%) scaleX(.5); clip-path: inset(0 0 100% 0); -webkit-mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 11px); mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 11px); } }
+#extra { position: absolute; inset: 0; pointer-events: none; }
+#extra i { position: absolute; top: -40px; font-style: normal; font-size: 1.6rem; animation: drop 2.2s forwards linear; }
+@keyframes drop { to { transform: translateY(100vh) rotate(500deg); } }
+
 .elves { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; text-align: center; font-size: .9rem; }
 .elves i { display: block; font-size: 3.5rem; font-style: normal; line-height: 1.2; animation: wobble 1.2s infinite ease-in-out alternate; }
 .elves li:nth-child(even) i { animation-delay: -.6s; }
@@ -57,4 +128,4 @@ summary { padding: 10px 0; cursor: pointer; }
 .message { background: white; border: 5px double var(--green); padding: 12px; border-radius: 12px; font-weight: bold; overflow-wrap: anywhere; }
 .message.error { border-color: var(--red); }
 footer { text-align: center; background: var(--ink); color: var(--cream); padding: 16px; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } .ticker { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } #extra { display: none; } .ticker { white-space: normal; } }

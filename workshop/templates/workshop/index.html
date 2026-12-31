@@ -33,15 +33,13 @@
 
     <section id="waiting">
       <h2>🛷 On the sleigh ({{ waiting|length }})</h2>
-      {% if waiting %}
-        <button id="start-elves" class="big" hidden>🔔 Wake the elves!</button>
-        <p id="progress" role="status"></p>
-      {% endif %}
+      {% if waiting %}<button id="start-elves" class="big" hidden>🔔 Wake the elves! (Loud)</button>{% endif %}
       <ul class="gifts">
         {% for gift in waiting %}
           <li>
             <span><b>{{ gift.item }}</b><br>from {{ gift.giver }}, for {{ gift.recipient }}</span>
-            <form method="post" action="{% url 'draft_note' gift.pk %}" class="draft" data-item="{{ gift.item }}">
+            <form method="post" action="{% url 'advance_note' gift.pk %}" class="draft"
+                  data-item="{{ gift.item }}" data-elf="{{ gift.writer.name }}" data-face="{{ gift.writer.face }}">
               {% csrf_token %}<button>Write it</button>
             </form>
           </li>
@@ -58,13 +56,32 @@
           <h3>{{ note.gift.item }}</h3>
           <p class="letter">{{ note.text|linebreaksbr }}</p>
           <p class="credit">Written by {{ note.elf }}</p>
+          {% if note.has_scores %}
+            <ul class="scores">{% for name, score in note.scores.items %}<li><b>{{ score|default_if_none:"?" }}</b>{{ name }}</li>{% endfor %}</ul>
+          {% endif %}
           <p class="foreman">{{ foreman.face }} <b>{{ foreman.name }}:</b> “{{ note.foreman_remark }}”</p>
           {% if note.rejected_draft %}
-            <details><summary>See the draft the foreman threw back</summary><p>{{ note.rejected_draft|linebreaksbr }}</p></details>
+            <details>
+              <summary>See the draft the foreman threw back</summary>
+              {% if note.rejected_remark %}<p>“{{ note.rejected_remark }}”</p>{% endif %}
+              <p>{{ note.rejected_draft|linebreaksbr }}</p>
+            </details>
           {% endif %}
+          <form method="post" action="{% url 'approve_note' note.pk %}" id="nice-{{ note.pk }}" class="decision" data-verdict="nice">
+            {% csrf_token %}
+            {% if mail_is_open %}
+              {# With JavaScript, the address goes on the envelope instead. #}
+              <div class="plain-email">
+                <label for="email-{{ note.pk }}">Email it to (optional)</label>
+                <input type="email" name="email" id="email-{{ note.pk }}" maxlength="254" autocomplete="off">
+                <p class="warning">⚠️ <b>This sends a REAL email</b> to that address as soon as you tap Nice. Leave it blank to send nothing.</p>
+              </div>
+            {% endif %}
+          </form>
+          <form method="post" action="{% url 'reject_note' note.pk %}" id="naughty-{{ note.pk }}" class="decision" data-verdict="naughty">{% csrf_token %}</form>
           <div class="verdict">
-            <form method="post" action="{% url 'approve_note' note.pk %}">{% csrf_token %}<button class="yes">🎄 Nice</button></form>
-            <form method="post" action="{% url 'reject_note' note.pk %}">{% csrf_token %}<button class="no">🪨 Naughty</button></form>
+            <button class="yes" form="nice-{{ note.pk }}">🎄 Nice</button>
+            <button class="no" form="naughty-{{ note.pk }}">🪨 Naughty</button>
           </div>
         </article>
       {% empty %}
@@ -73,16 +90,20 @@
     </section>
 
     <section>
-      <h2>📮 Ready to post ({{ approved|length }})</h2>
+      <h2>📮 The Nice list ({{ approved|length }})</h2>
       {% for note in approved %}
-        <article class="note done"><h3>To {{ note.gift.giver }}</h3><p class="letter">{{ note.text|linebreaksbr }}</p></article>
+        <article class="note done">
+          <h3>To {{ note.gift.giver }}</h3>
+          <p class="letter">{{ note.text|linebreaksbr }}</p>
+          {% include "workshop/delivery.html" %}
+        </article>
       {% empty %}<p>No approved notes yet.</p>{% endfor %}
     </section>
 
     <section>
-      <h2>🪨 Lump of coal pile ({{ rejected|length }})</h2>
+      <h2>🪨 The Naughty list ({{ rejected|length }})</h2>
       <ul class="gifts">
-        {% for note in rejected %}<li><s>{{ note.gift.item }}, by {{ note.elf }}</s></li>
+        {% for note in rejected %}<li><s>{{ note.gift.item }}, by {{ note.elf }}</s> {% include "workshop/delivery.html" %}</li>
         {% empty %}<li>No coal. Suspicious.</li>{% endfor %}
       </ul>
     </section>
@@ -96,7 +117,35 @@
     </section>
   </main>
 
+  <dialog id="show" aria-label="The Letter Show">
+    <div class="controls"><button id="mute" type="button"></button><button id="skip" type="button">⏩ Hurry up</button></div>
+    <p id="billing"></p>
+    <div class="stage">
+      <div id="writer" class="actor"></div>
+      <div id="paper"><p id="script" class="letter"></p><b id="stamp"></b></div>
+      <form id="envelope">
+        <span class="postage" aria-hidden="true">🎅</span>
+        {% if mail_is_open %}
+        <div class="address">
+          <label for="address">To:</label>
+          <input type="email" id="address" maxlength="254" autocomplete="off" placeholder="name@example.com" required aria-describedby="real-email">
+          <p class="warning" id="real-email">⚠️ <b>This sends a REAL email</b> to this address, straight away.</p>
+          <button value="post">📮 Post it for real</button>
+          <button value="file" formnovalidate>No email, just put it on the Nice list</button>
+          <button value="back" formnovalidate>Wait, take it back out</button>
+        </div>
+        {% endif %}
+      </form>
+      <div id="boss" class="actor" data-face="{{ foreman.face }}"></div>
+      <ul id="cards" class="scores"></ul>
+      <div id="extra" aria-hidden="true"></div>
+    </div>
+    <p id="caption" role="status"></p>
+    <button id="leave" type="button" class="big" hidden>Back to the workshop</button>
+  </dialog>
+
   <footer>Knitted by hand on a Fly.io Sprite. Do not tumble dry.</footer>
+  <script src="{% static 'workshop/sounds.js' %}" defer></script>
   <script src="{% static 'workshop/workshop.js' %}" defer></script>
 </body>
 </html>

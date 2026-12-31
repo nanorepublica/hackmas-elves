@@ -1,0 +1,16 @@
+{% autoescape off %}{{ note.text }}
+
+----------------------------------------
+Gift:      {{ note.gift.item }}
+From:      {{ note.gift.giver }}
+For:       {{ note.gift.recipient }}
+Written by {{ note.elf }}
+Verdict:   {% if note.status == "approved" %}NICE{% else %}NAUGHTY{% endif %}
+{% if note.has_scores %}{% for name, score in note.scores.items %}{{ name|capfirst }}: {{ score|default_if_none:"?" }}/10
+{% endfor %}{% endif %}Foreman:   {{ note.foreman_remark }}
+{% if note.rejected_draft %}
+---- The draft the foreman threw back ----
+{{ note.rejected_draft }}
+
+Foreman: {{ note.rejected_remark }}
+{% endif %}{% endautoescape %}

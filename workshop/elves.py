@@ -1,13 +1,14 @@
+import re
 import tomllib
 from dataclasses import dataclass
 from functools import cache
 
-import httpx
 from django.conf import settings
 
+from . import gateway
+from .gateway import GatewayError
 
-class ModelError(Exception):
-    """The model could not be reached, or gave no usable answer."""
+SCORES = ("tackiness", "sincerity", "festiveness")
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,13 @@ class Elf:
     style: str = ""
 
 
+@dataclass(frozen=True)
+class Verdict:
+    passed: bool
+    remark: str
+    scores: dict
+
+
 @cache
 def load_elves():
     with settings.ELVES_FILE.open("rb") as elves_file:
@@ -26,32 +34,27 @@ def load_elves():
 
 
 def ask_model(system, user):
-    """One chat completion through the Sprites gateway, which adds the key."""
+    """One chat completion."""
     if not settings.MODEL_BASE_URL or not settings.MODEL_NAME:
-        raise ModelError("MODEL_BASE_URL and MODEL_NAME are not set in .env.")
+        raise GatewayError("MODEL_BASE_URL and MODEL_NAME are not set in .env.")
+    answer = gateway.post(
+        f"{settings.MODEL_BASE_URL}/chat/completions",
+        timeout=45,
+        json={
+            "model": settings.MODEL_NAME,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "max_tokens": 1000,
+        },
+    )
     try:
-        response = httpx.post(
-            f"{settings.MODEL_BASE_URL.rstrip('/')}/chat/completions",
-            json={
-                "model": settings.MODEL_NAME,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                "max_tokens": 1000,
-            },
-            timeout=45,
-        )
-    except httpx.HTTPError as error:
-        raise ModelError(f"No answer from the gateway ({type(error).__name__}).") from error
-    if response.is_error:
-        raise ModelError(f"The gateway said {response.status_code}: {response.text[:200]}")
-    try:
-        text = response.json()["choices"][0]["message"]["content"]
-    except (ValueError, LookupError, TypeError) as error:
-        raise ModelError("The gateway answered, but not with a chat completion.") from error
+        text = answer["choices"][0]["message"]["content"]
+    except (LookupError, TypeError) as error:
+        raise GatewayError("The gateway answered, but not with a chat completion.") from error
     if not text or not text.strip():
-        raise ModelError("The model sent back an empty note.")
+        raise GatewayError("The model sent back an empty note.")
     return text.strip()
 
 
@@ -78,15 +81,36 @@ def write_note(elf, gift, dull_draft="", complaint=""):
     return ask_model(system, user)
 
 
-def inspect_note(foreman, gift, text):
-    """Return (passed, remark)."""
+def inspect_note(foreman, gift, text, last_chance=False):
     system = (
         f"You are {foreman.name}, {foreman.job}, the grumpy foreman of an elf workshop. "
         "Judge a thank-you note. Reject it if it is dull, generic, unkind, "
         "or gets the gift or the names wrong.\n"
-        "Reply with exactly two lines. Line 1: PASS or REDO. "
-        "Line 2: one grumpy, funny remark of at most 20 words."
+        "Reply with exactly five lines:\n"
+        "VERDICT: PASS or REDO\n"
+        "TACKINESS: a whole number from 0 to 10\n"
+        "SINCERITY: a whole number from 0 to 10\n"
+        "FESTIVENESS: a whole number from 0 to 10\n"
+        "REMARK: one grumpy, funny remark of at most 20 words"
     )
-    verdict, _, remark = ask_model(system, f"{describe(gift)}\n\nNote:\n{text}").partition("\n")
-    passed = "REDO" not in verdict.upper()
-    return passed, remark.strip()[:300] or "Hmph."
+    if last_chance:
+        system += "\nThis is the second draft, so your verdict must be PASS, however grudging."
+    verdict = read_verdict(ask_model(system, f"{describe(gift)}\n\nNote:\n{text}"))
+    if last_chance:
+        return Verdict(True, verdict.remark, verdict.scores)
+    return verdict
+
+
+def read_verdict(answer):
+    """Forgiving, because cheap models wander off format."""
+
+    def find(label, pattern):
+        match = re.search(rf"{label}\W+({pattern})", answer, re.IGNORECASE)
+        return match and match[1].strip()
+
+    scores = {name: find(name, r"\d+") for name in SCORES}
+    return Verdict(
+        passed=(find("verdict", "pass|redo") or "").lower() != "redo",
+        remark=(find("remark", ".+") or "Hmph.").strip("*\"“” ")[:300],
+        scores={name: min(int(score), 10) if score else None for name, score in scores.items()},
+    )

@@ -1,0 +1,16 @@
+<div class="delivery">
+  {% if note.boxed_at %}<span>📦 Filed in Box</span>{% endif %}
+  {% if note.email_status == "sent" %}<span>📧 Emailed to {{ note.email }}</span>{% endif %}
+  {% if note.email_status == "sending" %}<span>📧 Sending to {{ note.email }}</span>{% endif %}
+  {% if note.needs_box or note.needs_email %}
+    <form method="post" action="{% url 'deliver_note' note.pk %}">
+      {% csrf_token %}
+      {% if note.email_status == "unsure" %}
+        <p class="warning">⚠️ The email to {{ note.email }} may already have gone. Check before you try again.</p>
+      {% elif note.needs_email %}
+        <p class="warning">⚠️ This sends a REAL email to {{ note.email }}.</p>
+      {% endif %}
+      <button>{% if note.needs_box and note.needs_email %}File in Box and send email{% elif note.needs_box %}File in Box{% else %}Send email{% endif %}</button>
+    </form>
+  {% endif %}
+</div>
