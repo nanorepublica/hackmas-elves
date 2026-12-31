@@ -19,7 +19,7 @@ Every name and gift in the repo is invented.
 
 ## Change the elves
 
-Edit `elves.toml`, then restart the workshop.
+Edit the names, jobs, styles and ticker jokes in `elves.toml`, then restart the workshop.
 
 ## Run it on a Sprite
 

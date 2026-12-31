@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_safe
 
 from . import post
-from .elves import load_elves
+from .elves import load_elves, load_roster
 from .gateway import GatewayError
 from .models import Gift, Note
 
@@ -22,10 +22,14 @@ class ApprovalForm(forms.Form):
 
 def show_workshop(request, form, status=200):
     writers, foreman = load_elves()
+    ticker = load_roster().get("ticker", [])
     context = {
         "form": form,
         "writers": writers,
         "foreman": foreman,
+        "ticker": ticker,
+        # Longer tickers take longer, so the reading speed stays the same.
+        "ticker_seconds": 8 + 4 * len(ticker),
         "mail_is_open": post.mail_is_open(),
         "waiting": Gift.objects.waiting(),
         "drafted": Note.objects.with_status(Note.Status.DRAFTED),

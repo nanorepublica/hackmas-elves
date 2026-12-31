@@ -1,4 +1,25 @@
 # The elves. Change any name, job, face or style, then restart the workshop.
+
+# The yellow ticker. Add as many lines as you like.
+ticker = [
+  "🎁 No gift too weird!",
+  "🧦 No sock too itchy!",
+  "🥦 Now 40% more sprouts!",
+  "🎶 Est. last Tuesday!",
+  "🚨 BREAKING: Grumbold smiled. Doctors baffled.",
+  "🐟 Singing trout: please stop sending us singing trout",
+  "✨ Glitter spill in aisle 3. And 4. And the car park.",
+  "🧝 Elf of the Month: nobody, again",
+  "📉 Mince pie reserves critically low",
+  "🦌 Lost: one reindeer. Answers to 'Kevin'.",
+  "🖋️ 9 out of 10 elves cannot spell 'sincerely'",
+  "🧶 This jumper is load-bearing. Do not pull the thread.",
+  "⚠️ Days since last tinsel incident: 0",
+  "🍬 Your call is important to us. Have a candy cane.",
+  "🎅 Santa has read your browser history",
+  "🔔 If you can hear bells, that is the bells",
+]
+
 # Writers take turns, one gift each.
 
 [[writers]]

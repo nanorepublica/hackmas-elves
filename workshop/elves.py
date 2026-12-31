@@ -27,9 +27,14 @@ class Verdict:
 
 
 @cache
-def load_elves():
+def load_roster():
     with settings.ELVES_FILE.open("rb") as elves_file:
-        roster = tomllib.load(elves_file)
+        return tomllib.load(elves_file)
+
+
+@cache
+def load_elves():
+    roster = load_roster()
     return [Elf(**writer) for writer in roster["writers"]], Elf(**roster["foreman"])
 
 

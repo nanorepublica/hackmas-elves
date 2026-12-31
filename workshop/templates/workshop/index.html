@@ -12,7 +12,7 @@
 
   <header>
     <h1>Ye Olde Elf <span>Thank-You</span> Workshoppe</h1>
-    <p class="ticker"><span>🎁 No gift too weird! 🧦 No sock too itchy! 🥦 Now 40% more sprouts! 🎶 Est. last Tuesday! 🎁</span></p>
+    <p class="ticker"><span style="animation-duration: {{ ticker_seconds }}s">{% for line in ticker %}<span>{{ line }}</span> {% endfor %}</span></p>
   </header>
 
   <main>
