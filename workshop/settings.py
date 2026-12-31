@@ -83,15 +83,14 @@ STATIC_URL = "static/"
 WHITENOISE_USE_FINDERS = True
 
 
-def gateway_url(name, default=""):
-    return (os.environ.get(name) or default).rstrip("/")
+def gateway_url(name):
+    return os.environ.get(name, "").rstrip("/")
 
 
 MODEL_BASE_URL = gateway_url("MODEL_BASE_URL")
 MODEL_NAME = os.environ.get("MODEL_NAME", "")
 # Box and email stay switched off until these are set.
-BOX_BASE_URL = gateway_url("BOX_BASE_URL")
-BOX_UPLOAD_URL = gateway_url("BOX_UPLOAD_URL", f"{BOX_BASE_URL}/files/content")
+BOX_BASE_URL = gateway_url("BOX_BASE_URL").removesuffix("/2.0")
 MAIL_BASE_URL = gateway_url("MAIL_BASE_URL")
 MAIL_INBOX = os.environ.get("MAIL_INBOX", "")
 ELVES_FILE = BASE_DIR / "elves.toml"

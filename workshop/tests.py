@@ -145,7 +145,6 @@ class WorkshopTests(GatewayTestCase):
 
 @override_settings(
     BOX_BASE_URL="http://box",
-    BOX_UPLOAD_URL="http://box/files/content",
     MAIL_BASE_URL="http://mail",
     MAIL_INBOX="elves@agentmail.to",
 )
@@ -166,8 +165,8 @@ class DeliveryTests(GatewayTestCase):
         self.assertEqual(
             self.urls(post),
             [
-                "http://box/folders",
-                "http://box/files/content",
+                "http://box/2.0/folders",
+                "http://box/upload/files/content",
                 "http://mail/inboxes/elves@agentmail.to/messages/send",
             ],
         )
@@ -218,7 +217,7 @@ class DeliveryTests(GatewayTestCase):
             problems = self.decide(note, "approve", email="a@example.com")
         self.assertEqual(len(problems), 2)
         self.assertIn("must start with http://", problems[0])
-        self.assertIn("sprite.internal/box/folders", problems[0])
+        self.assertIn("sprite.internal/box/2.0/folders", problems[0])
         self.assertEqual(note.email_status, Note.Email.WAITING)
 
     def test_env_file_quotes_are_ignored(self):

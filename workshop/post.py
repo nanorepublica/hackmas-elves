@@ -23,7 +23,7 @@ def box_folder(name):
     """The folder's ID, creating it on first use."""
     try:
         folder = gateway.post(
-            f"{settings.BOX_BASE_URL}/folders", json={"name": name, "parent": {"id": "0"}}
+            f"{settings.BOX_BASE_URL}/2.0/folders", json={"name": name, "parent": {"id": "0"}}
         )
         return folder["id"]
     except GatewayError as error:
@@ -46,7 +46,8 @@ def save_to_box(note):
     }
     try:
         gateway.post(
-            settings.BOX_UPLOAD_URL,
+            # Fly sends /upload to Box's separate upload host.
+            f"{settings.BOX_BASE_URL}/upload/files/content",
             # Box needs the attributes before the file. httpx keeps this order.
             data={"attributes": json.dumps(attributes)},
             files={

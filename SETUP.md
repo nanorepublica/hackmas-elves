@@ -133,7 +133,7 @@ The Box connector can read and upload across the whole account, so use a new, em
    ```bash
    fly sprites connectors find box -o my-org -s elves --json
    ```
-5. In the Sprite, open `~/hackmas-elves/.env`. Set `BOX_BASE_URL` to the URL in `usage_snippet`, up to but not including `/folders` or `/files`.
+5. In the Sprite, open `~/hackmas-elves/.env`. Set `BOX_BASE_URL` to `gateway_base_url`, exactly as shown. It ends with the connector's ID.
 6. In the Sprite, run `sprite-env service restart http`.
 
 **Test:** tap **Naughty** on a letter. A "Naughty list" folder with one file appears in Box.
